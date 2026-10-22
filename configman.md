@@ -193,8 +193,8 @@ $ ./configman_ex2.py
 
 Stats for config file <configman_ex2.cfg>:
 .config_file            :  configman_ex2.cfg
-.config_dir             :  /mnt/share/dev/packages/cjnfuncs/tools/doc_code_examples
-.config_full_path       :  /mnt/share/dev/packages/cjnfuncs/tools/doc_code_examples/configman_ex2.cfg
+.config_dir             :  /path-to/cjnfuncs/tools/doc_code_examples
+.config_full_path       :  /path-to/cjnfuncs/tools/doc_code_examples/configman_ex2.cfg
 .config_timestamp       :  1736462755
 .sections_list          :  ['Bad params', 'SMTP']
 .force_str              :  False
@@ -329,21 +329,27 @@ $ ./configman_ex3.py
   configman_ex3.service_loop         -  WARNING:  
 Stats for config file <configman_ex3.cfg>:
 .config_file            :  configman_ex3.cfg
-.config_dir             :  /mnt/share/dev/packages/cjnfuncs/tools/doc_code_examples
-.config_full_path       :  /mnt/share/dev/packages/cjnfuncs/tools/doc_code_examples/configman_ex3.cfg
-.config_timestamp       :  1701710699
+.config_dir             :  /path-to/cjnfuncs/tools/doc_code_examples
+.config_full_path       :  /path-to/cjnfuncs/tools/doc_code_examples/configman_ex3.cfg
+.config_timestamp       :  1762362275
+.safe_mode              :  False
 .sections_list          :  []
-core.tool.log_dir_base  :  /home/me/.config/configman_ex3
+.force_str              :  False
+.secondary_config       :  False
+core.tool.log_dir_base  :  .
 
   configman_ex3.service_loop         -  WARNING:  Config file reloaded.  Refreshing setup.
   configman_ex3.service_loop         -  WARNING:  
 Stats for config file <configman_ex3.cfg>:
 .config_file            :  configman_ex3.cfg
-.config_dir             :  /mnt/share/dev/packages/cjnfuncs/tools/doc_code_examples
-.config_full_path       :  /mnt/share/dev/packages/cjnfuncs/tools/doc_code_examples/configman_ex3.cfg
-.config_timestamp       :  1701712450
+.config_dir             :  /path-to/cjnfuncs/tools/doc_code_examples
+.config_full_path       :  /path-to/cjnfuncs/tools/doc_code_examples/configman_ex3.cfg
+.config_timestamp       :  1792679863
+.safe_mode              :  False
 .sections_list          :  []
-core.tool.log_dir_base  :  /home/me/.config/configman_ex3
+.force_str              :  False
+.secondary_config       :  False
+core.tool.log_dir_base  :  .
 ```
 
 Notables:
@@ -374,7 +380,7 @@ config.modify_configfile("# New comment line",  add_if_not_existing=True, save=T
 Notables:
 - modify_configfile() works _directly_ on the config file, not the loaded content in the instance cfg dictionary.  None of the changes are available without reloading the config file.
 - Params may be changed, deleted, or added.
-- All instances of a param in the file receive the change, including in all sections and DEFAULT. (a _artifact_ of this implementation.)
+- All instances of a param in the file receive the change, including in all sections and DEFAULT. (an _artifact_ of this implementation.)
 - The formatting of changed lines is closely retained, including comments.
 - Blank lines and comments may be added (always at the end).
 - The final call needs `save=True` in order to push the modifications to the file.
@@ -476,9 +482,7 @@ And two runs, starting from scratch (no pre-existing persistent data file):
 
 ```
 $ ./configman_ex4.py 
-      configman.loadconfig           -     INFO:  Config  <persist.cfg>  Force reload, flushed first
-      configman.loadconfig           -     INFO:  Config  <persist.cfg>  file timestamp: 1777999259
-      configman.loadconfig           -     INFO:  Loading  </home/<me>/.local/share/configman_ex4/persist.cfg>
+      configman.loadconfig           -     INFO:  Load config <persist.cfg> - Force reload, flushed first
 sections:  ['my_section']
 counter value:  1
 counter value:  2
@@ -488,9 +492,7 @@ counter value:  5
       configman.save                 -     INFO:  Saving <persist.cfg> data
 
 $ ./configman_ex4.py 
-      configman.loadconfig           -     INFO:  Config  <persist.cfg>  Force reload, flushed first
-      configman.loadconfig           -     INFO:  Config  <persist.cfg>  file timestamp: 1777999259
-      configman.loadconfig           -     INFO:  Loading  </home/<me>/.local/share/configman_ex4/persist.cfg>
+      configman.loadconfig           -     INFO:  Load config <persist.cfg> - Force reload, flushed first
 sections:  ['my_section']
 counter value:  6
 counter value:  7
@@ -562,7 +564,7 @@ See the loadconfig() documentation for details on config file syntax and rules.
 ### Instantiation args
 `config_file` (Path or str, default None)
 - Path to the configuration file, relative to the `core.tool.config_dir` directory, or an absolute path.
-- `None` may be used if the config will be loaded programmatically via `read_string()` or `read_dict()`.
+- `None` may be used if the config will be loaded programmatically, for example via `read_string()` or `set_cfg()`.
 
 `remap_logdirbase` (bool, default True)
 - If `remap_logdirbase=True` and the tool script is running in _user_ mode (not site mode) 
@@ -1065,11 +1067,20 @@ reload call to avoid multiple config reloads.
 ***config_item() class member function***
 
 
-### Arg
+### Args
 `savefile` (Path or str)
 - Path to the output file.
 - The config data will be written to an absolute path, or relative to the `core.tool.config_dir`
+- The target directory tree is created, as needed.
 
+`oneliner` (str or None, default None)
+- A header comment line placed as the first line in the `savefile`
+- The `oneliner` text is prefixed with '# '
+
+`update_timestamp` (bool, default False)
+- Generally, this is for internal use.
+- If True, forces the config_item loaded config timestamp to be updated when write() is called.
+Used by the persistent_config class save() method to force the underlying config_item config timestamp to updated on save.
 
 ### Returns
 - None on success
@@ -1077,8 +1088,14 @@ reload call to avoid multiple config reloads.
 
 
 ### Behaviors and rules
-- The created config file is as loaded in memory.  Any imports in the originally loaded config file
- are merged into the top-level.
+- The written file is as loaded in memory.
+  - Any imported params in the originally loaded config file are effectively merged into the top-level.
+  - Any comments in the originally loaded config file are lost.
+- While `savefile` and the instantiation `config_file` may reference the same file, they are treated independently.
+  - By default, the class attribute `config_timestamp` is not updated by `write()` (`config_timestamp` is only updated by a call to loadconfig).
+  - The class attribute `config_file` is not updated by `write().`
+- The class instantiation `safe_mode` setting is honored/followed.
+- The `[DEFAULTS]` section is only written out if there are defaults defined in the loaded config.
         
 <br/>
 
@@ -1236,6 +1253,10 @@ save after critical data has been written to the config.
 - None on successful save and scheduled save thread exit (if enabled)
 - Raises ConfigError if the schedule save thread does not terminate within 5 seconds.  The config data has not been saved.
 - Raises other exceptions, such as `PermissionError` and `OSError`, as appropriate
+
+
+### Behaviors and rules
+- The persistent config's class attribute `config_timestamp` is updated when save() is called
         
 <br/>
 

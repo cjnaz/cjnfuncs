@@ -6,6 +6,8 @@ Skip to [API documentation](#links)
 
 A notification message is typically a text message sent to a cell phone number via the carrier's Email-to-SMS gateway, such as vzwpix.com, and has the message text specified in-line rather than attached.
 
+**NOTE:** cell phone carriers' Email-to-SMS gateways have largely been decommissioned.  So...
+
 For sending notifications, SMS/MMS messaging services, such as Twilio, are also supported.  See [Using a Messaging Service, such as Twilio](#ms), below.
 
 <br>

@@ -193,8 +193,8 @@ $ ./configman_ex2.py
 
 Stats for config file <configman_ex2.cfg>:
 .config_file            :  configman_ex2.cfg
-.config_dir             :  /mnt/share/dev/packages/cjnfuncs/tools/doc_code_examples
-.config_full_path       :  /mnt/share/dev/packages/cjnfuncs/tools/doc_code_examples/configman_ex2.cfg
+.config_dir             :  /path-to/cjnfuncs/tools/doc_code_examples
+.config_full_path       :  /path-to/cjnfuncs/tools/doc_code_examples/configman_ex2.cfg
 .config_timestamp       :  1736462755
 .sections_list          :  ['Bad params', 'SMTP']
 .force_str              :  False
@@ -329,21 +329,27 @@ $ ./configman_ex3.py
   configman_ex3.service_loop         -  WARNING:  
 Stats for config file <configman_ex3.cfg>:
 .config_file            :  configman_ex3.cfg
-.config_dir             :  /mnt/share/dev/packages/cjnfuncs/tools/doc_code_examples
-.config_full_path       :  /mnt/share/dev/packages/cjnfuncs/tools/doc_code_examples/configman_ex3.cfg
-.config_timestamp       :  1701710699
+.config_dir             :  /path-to/cjnfuncs/tools/doc_code_examples
+.config_full_path       :  /path-to/cjnfuncs/tools/doc_code_examples/configman_ex3.cfg
+.config_timestamp       :  1762362275
+.safe_mode              :  False
 .sections_list          :  []
-core.tool.log_dir_base  :  /home/me/.config/configman_ex3
+.force_str              :  False
+.secondary_config       :  False
+core.tool.log_dir_base  :  .
 
   configman_ex3.service_loop         -  WARNING:  Config file reloaded.  Refreshing setup.
   configman_ex3.service_loop         -  WARNING:  
 Stats for config file <configman_ex3.cfg>:
 .config_file            :  configman_ex3.cfg
-.config_dir             :  /mnt/share/dev/packages/cjnfuncs/tools/doc_code_examples
-.config_full_path       :  /mnt/share/dev/packages/cjnfuncs/tools/doc_code_examples/configman_ex3.cfg
-.config_timestamp       :  1701712450
+.config_dir             :  /path-to/cjnfuncs/tools/doc_code_examples
+.config_full_path       :  /path-to/cjnfuncs/tools/doc_code_examples/configman_ex3.cfg
+.config_timestamp       :  1792679863
+.safe_mode              :  False
 .sections_list          :  []
-core.tool.log_dir_base  :  /home/me/.config/configman_ex3
+.force_str              :  False
+.secondary_config       :  False
+core.tool.log_dir_base  :  .
 ```
 
 Notables:
@@ -374,7 +380,7 @@ config.modify_configfile("# New comment line",  add_if_not_existing=True, save=T
 Notables:
 - modify_configfile() works _directly_ on the config file, not the loaded content in the instance cfg dictionary.  None of the changes are available without reloading the config file.
 - Params may be changed, deleted, or added.
-- All instances of a param in the file receive the change, including in all sections and DEFAULT. (a _artifact_ of this implementation.)
+- All instances of a param in the file receive the change, including in all sections and DEFAULT. (an _artifact_ of this implementation.)
 - The formatting of changed lines is closely retained, including comments.
 - Blank lines and comments may be added (always at the end).
 - The final call needs `save=True` in order to push the modifications to the file.
@@ -476,9 +482,7 @@ And two runs, starting from scratch (no pre-existing persistent data file):
 
 ```
 $ ./configman_ex4.py 
-      configman.loadconfig           -     INFO:  Config  <persist.cfg>  Force reload, flushed first
-      configman.loadconfig           -     INFO:  Config  <persist.cfg>  file timestamp: 1777999259
-      configman.loadconfig           -     INFO:  Loading  </home/<me>/.local/share/configman_ex4/persist.cfg>
+      configman.loadconfig           -     INFO:  Load config <persist.cfg> - Force reload, flushed first
 sections:  ['my_section']
 counter value:  1
 counter value:  2
@@ -488,9 +492,7 @@ counter value:  5
       configman.save                 -     INFO:  Saving <persist.cfg> data
 
 $ ./configman_ex4.py 
-      configman.loadconfig           -     INFO:  Config  <persist.cfg>  Force reload, flushed first
-      configman.loadconfig           -     INFO:  Config  <persist.cfg>  file timestamp: 1777999259
-      configman.loadconfig           -     INFO:  Loading  </home/<me>/.local/share/configman_ex4/persist.cfg>
+      configman.loadconfig           -     INFO:  Load config <persist.cfg> - Force reload, flushed first
 sections:  ['my_section']
 counter value:  6
 counter value:  7

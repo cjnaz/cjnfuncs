@@ -15,7 +15,7 @@ module | Description/Purpose
 [resourcelock](https://github.com/cjnaz/cjnfuncs/blob/main/resourcelock.md)   | Inter-process resource lock mechanism
 [SMTP](https://github.com/cjnaz/cjnfuncs/blob/main/SMTP.md)                   | Send notification and email messages
 
-Developed and tested on Python 3.9.21 and supported on all higher Python versions.
+Developed and tested on Python 3.9, 3.11, and 3.13.  Supported on all higher Python versions.
 Developed on Linux.  Supported on Windows, except for the resourcelock module (posix-ipc module dependency).
 
 In this documentation, "tool script" refers to a Python project that imports and uses cjnfuncs. Some may be simple scripts, and others may themselves be installed packages.
@@ -38,7 +38,15 @@ Project repo:  https://github.com/cjnaz/cjnfuncs
 
 <br/>
 
-## Key changes since the prior major public release (version 3.0)
+## Key changes since the prior major public release (version 3.1)
+
+3.2.3 changes
+- Minor, isolated changes
+  - configman.write() - the target directory tree is created if not existing, oneliner comment at top of written file
+  - configman.write() - config_timestamp only updated when written by persistent_config.save()
+  - configman.loadconfig() - remap_logdirbase is disabled for secondary configs
+  - configman tuned up debug logging
+  - resource lock moved signal traps inside of cli(), else they become global to the entire application -->
 
 3.2.2 change
 - periodic_log output now includes `[category - <package>.<module>.<function>(<line number>)]` for debug traceability of where the log event came from.
@@ -53,28 +61,11 @@ script restarts and system reboots.
 - Shared memory block handling - Extending resourcelock's features, read/write access is provided to the shared memory block associated with
 a user-defined lock.  
 
-
-3.1 changes
-- Several issues with Windows support were fixed.
-
-- `configman.config_item()` now supports a safe_mode switch, which will speed up Windows usage of loadconfig() at some risk.  See the note on `config_item()`.
-
-- Named child loggers are now implemented on several cjnfuncs modules.  By default, logging from cjnfuncs modules is disabled (internal logging events are usually at the INFO or DEBUG
-level, while the default logging level is set to WARNING).  For example, logging from configman may be enabled by `logging.getLogger('cjnfuncs.configman').setLevel(logging.INFO)`,
-or using `core.set_logging_level(logging.INFO, 'cjnfuncs.configman')`.
-
-- Changed mungePath set_attributes from default True to default False to avoid long processing time on Windows by default.
-
-- deployfiles can now create an empty target directory.
-
-3.1.1 changes
-- get_next_dt now supports a days or weeks offset for the days arg
-- Added separate child logger `cjnfuncs.resourcelock_islocked` so that `is_locked()` may be called in a loop without flooding the log while `cjnfuncs.resourcelock` is set to debug
-
 <br/>
 
 ## Revision history
 
+- 3.2.3 - 261022 - Minor, isolated features tuning to configman and resource_lock
 - 3.2.2 - 261002 - periodic_log output now includes `[category - <package>.<module>.<function>(<line number>)]` for debug traceability of where the log event came from.
 - 3.2.1 - 260526 - periodic_log now returns True/False whether the the call was logged.  Minor changes in resourcelock.
 - 3.2 - 260506 - New features:  persistent_config and shared memory block handling

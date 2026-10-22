@@ -596,6 +596,6 @@ for this category (ignored of subsequent calls).
 
 
 ### Behaviors and rules
-- A call to periodic_log() returns a boolean (True/False) which may be used to gate further operations, such as 
+- A call to periodic_log() returns a boolean (True/False) which may be used to gate further operations, such as
 sending a notification.
       

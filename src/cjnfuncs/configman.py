@@ -58,7 +58,7 @@ See the loadconfig() documentation for details on config file syntax and rules.
 ### Instantiation args
 `config_file` (Path or str, default None)
 - Path to the configuration file, relative to the `core.tool.config_dir` directory, or an absolute path.
-- `None` may be used if the config will be loaded programmatically, for example via `read_string()` or `read_dict()`.
+- `None` may be used if the config will be loaded programmatically, for example via `read_string()` or `set_cfg()`.
 
 `remap_logdirbase` (bool, default True)
 - If `remap_logdirbase=True` and the tool script is running in _user_ mode (not site mode) 
@@ -1018,7 +1018,7 @@ reload call to avoid multiple config reloads.
 
 `oneliner` (str or None, default None)
 - A header comment line placed as the first line in the `savefile`
-- The `oneliner` is prefixed with '# '
+- The `oneliner` text is prefixed with '# '
 
 `update_timestamp` (bool, default False)
 - Generally, this is for internal use.
@@ -1035,8 +1035,8 @@ Used by the persistent_config class save() method to force the underlying config
   - Any imported params in the originally loaded config file are effectively merged into the top-level.
   - Any comments in the originally loaded config file are lost.
 - While `savefile` and the instantiation `config_file` may reference the same file, they are treated independently.
-  - The class attribute `config_timestamp` is not updated by `write()` (`config_timestamp` is only updated by a call to loadconfig).
-  - The class attribute 'config_file' is not updated by `write().`
+  - By default, the class attribute `config_timestamp` is not updated by `write()` (`config_timestamp` is only updated by a call to loadconfig).
+  - The class attribute `config_file` is not updated by `write().`
 - The class instantiation `safe_mode` setting is honored/followed.
 - The `[DEFAULTS]` section is only written out if there are defaults defined in the loaded config.
         """
@@ -1363,7 +1363,7 @@ save after critical data has been written to the config.
 
 
 ### Behaviors and rules
-- The persistent config timestamp is updated when save() is called
+- The persistent config's class attribute `config_timestamp` is updated when save() is called
         """
         if exit  and  self.save_thread:
             self.periodic_save_exit = True      # _scheduled_save saves on exit
