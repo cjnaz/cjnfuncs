@@ -867,7 +867,7 @@ e 20
 
 
     #===============================================================================================
-    if check_tnum('25'):
+    if check_tnum('25a'):
         print_test_header ("Write the config to a file")
         set_logging_level (logging.WARNING, 'cjnfuncs.configman')
 
@@ -889,6 +889,31 @@ e 20
         if config.dump() == xx.dump():
             print ("They match!")
 
+    if check_tnum('25b'):
+        print_test_header ("Write the config to non-existing directory, with header comment")
+        set_logging_level (logging.WARNING, 'cjnfuncs.configman')
+
+        set_logging_level (logging.DEBUG)
+        set_toolname(TOOLNAME)
+        do_base_setup()
+
+        set_logging_level (logging.DEBUG, 'cjnfuncs.configman')
+        outfile = 'newdir/nextnewdir/T25config.cfg'
+        config.write(outfile, oneliner='Write the config to non-existing directory, with header comment')
+        dump_file(outfile)
+
+        set_logging_level (logging.WARNING, 'cjnfuncs.configman')
+        xx = config_item(outfile)
+        xx.loadconfig()
+        print (f"Getting a value from the written then loaded <{outfile}>:  <a_tuple> =  {xx.getcfg('a_tuple')}, {type(xx.getcfg('a_tuple'))}")
+        print (f"Getting a value from the written then loaded <{outfile}>:  <bad_list> = {xx.getcfg('bad_list')}, {type(xx.getcfg('bad_list'))}")
+        print (f"Getting a value from the written then loaded <{outfile}>:  <a_none> =   {xx.getcfg('a_none')}, {type(xx.getcfg('a_none'))}")
+
+        print ("Comparing dumps of original and written configs...")    # Still match since comments are thrown away in the loaded config
+        if config.dump() == xx.dump():
+            print ("They match!")
+
+
 
     #===============================================================================================
     if check_tnum('30a'):
@@ -897,15 +922,16 @@ e 20
 
         persist = persistent_config (config_file='persist', force_new=True)
         print (persist)
-        print (f"==== Content of persist config in memory:\n{persist.dump()}")
+        print (f"==== Content of persist config in memory 1:\n{persist.dump()}")
         dump_file (persist.config_full_path, 'after force_new')
 
         if persist.new:
             persist.setcfg('count', 0)
             persist.setcfg('param_in_section', section='abc', value=None)
+        time.sleep (1)      # Time offset for showing updated config timestamp
         persist.save()
-        print (persist)
-        print (f"==== Content of persist config in memory:\n{persist.dump()}")
+        print ("\n>>>> Expect saved persist config file timestamp to be 1sec later than above\n", persist)
+        print (f"==== Content of persist config in memory 2:\n{persist.dump()}")
         dump_file (persist.config_full_path, 'after adds and save')
 
 
@@ -976,6 +1002,7 @@ e 20
         set_logging_level (logging.DEBUG, 'cjnfuncs.configman')
 
         persist = persistent_config ('persist', force_new=True, save_schedule='1s')
+        print (persist)
         persist.setcfg ('count', 0)
         persist.save()
 

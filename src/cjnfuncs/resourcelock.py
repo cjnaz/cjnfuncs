@@ -370,8 +370,8 @@ def int_handler(sig, frame):
     resourcelock_logger.warning(f"Signal {sig} received")
     sys.exit(0)
 
-signal.signal(signal.SIGINT,  int_handler)      # Ctrl-C
-signal.signal(signal.SIGTERM, int_handler)      # kill
+# signal.signal(signal.SIGINT,  int_handler)      # Ctrl-C
+# signal.signal(signal.SIGTERM, int_handler)      # kill
 
 
 def cli():
@@ -387,6 +387,8 @@ Commands:
     from time import sleep
 
     TOOLNAME =          'resourcelock'
+    signal.signal(signal.SIGINT,  int_handler)      # Ctrl-C
+    signal.signal(signal.SIGTERM, int_handler)      # kill
 
     set_toolname (TOOLNAME)
     setuplogging()

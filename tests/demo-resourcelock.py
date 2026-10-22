@@ -7,6 +7,7 @@ Produce / compare to golden results:
     Compare to:     demo-resourcelock-initial-unlocked-golden.txt
         Test comments are for this case
         Timestamps will be different
+        Test 10 may have prior Scarecrow text
 
     resourcelock test_lock get
     ./demo-resourcelock.py > testrun.txt

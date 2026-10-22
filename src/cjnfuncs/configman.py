@@ -58,7 +58,7 @@ See the loadconfig() documentation for details on config file syntax and rules.
 ### Instantiation args
 `config_file` (Path or str, default None)
 - Path to the configuration file, relative to the `core.tool.config_dir` directory, or an absolute path.
-- `None` may be used if the config will be loaded programmatically via `read_string()` or `read_dict()`.
+- `None` may be used if the config will be loaded programmatically, for example via `read_string()` or `read_dict()`.
 
 `remap_logdirbase` (bool, default True)
 - If `remap_logdirbase=True` and the tool script is running in _user_ mode (not site mode) 
@@ -184,7 +184,7 @@ produces no logging events from this module), eg:
             else:
                 raise ConfigError (f"Config file <{config_file}> not found.")
 
-        if remap_logdirbase  and  core.tool.log_dir_base == core.tool.user_data_dir:
+        if not secondary_config  and  remap_logdirbase  and  core.tool.log_dir_base == core.tool.user_data_dir:
             core.tool.log_dir_base = core.tool.config_dir
 
 
@@ -382,14 +382,10 @@ cannot be accessed.
 
             if force_reload:
                 if not flush_on_reload:
-                    configman_logger.info(f"Config  <{self.config_file}>  Force reload, not flushed")
+                    configman_logger.info(f"Load config <{self.config_file}> - Force reload, not flushed")
                 else:
                     self.clear()
-                    configman_logger.info(f"Config  <{self.config_file}>  Force reload, flushed first")
-                # configman_logger.info(f"Config  <{self.config_file}>  force reloaded (force_reload)")
-                # if flush_on_reload:
-                #     self.clear()
-                #     configman_logger.info(f"Config  <{self.config_file}>  flushed (flush_on_reload)")
+                    configman_logger.info(f"Load config <{self.config_file}> - Force reload, flushed first")
                 self.config_timestamp = 0                       # Force reload of the config file
 
             # Check if config file is available and has changed
@@ -403,7 +399,7 @@ cannot be accessed.
 
             if not _exists:
                 if tolerate_missing:
-                    configman_logger.info (f"Config  <{self.config_file}>  file not currently accessible.  Skipping (re)load.")
+                    configman_logger.info (f"Config <{self.config_file}> file not currently accessible - Skipping (re)load.")
                     return -1                                   # -1 indicates that the config file cannot currently be found
                 else:
                     raise ConfigError (f"Could not find  <{self.config_file}>")
@@ -417,23 +413,18 @@ cannot be accessed.
             if prereload_callback:
                 configman_logger.debug("Pre-reload callback user function called")
                 prereload_callback()
-            configman_logger.info (f"Config  <{self.config_file}>  file timestamp: {current_timestamp}")
+            configman_logger.debug (f"Config <{self.config_file}> file timestamp: {current_timestamp}")
 
             if not force_reload:
                 if not self.loaded:
-                    configman_logger.info(f"Config  <{self.config_file}>  Initial load")
+                    configman_logger.info(f"Load config <{self.config_file}> - Initial load")
                     # self.loaded = True
                 else:
                     if not flush_on_reload:
-                        configman_logger.info(f"Config  <{self.config_file}>  Reload due to changed file, not flushed")
+                        configman_logger.info(f"Load config <{self.config_file}> - Reload due to changed file, not flushed")
                     else:
                         self.clear()
-                        configman_logger.info(f"Config  <{self.config_file}>  Reload due to changed file, flushed first")
-
-            # if flush_on_reload:
-            #     if not force_reload:
-            #         configman_logger.info (f"Config  <{self.config_file}>  flushed due to changed file (flush_on_reload)")
-            #     self.clear()
+                        configman_logger.info(f"Load config <{self.config_file}> - Reload due to changed file, flushed first")
 
 
         # Load the config
@@ -441,7 +432,8 @@ cannot be accessed.
             # An exception raised within read_string() while processing an imported config lands at this except clause, and is re-raised
             # to be handled at the next higher level, until we reach the top-level loadconfig() call, and the exception is passed to the 
             # tool script code.
-        configman_logger.info (f"Loading  <{config}>")
+        if not isimport:
+            configman_logger.debug (f"Loading <{config}>")
         try:
             string_blob = config.read_text()        # Minor hang risk - above exists check should protect
             self.read_string (string_blob, isimport=isimport)
@@ -524,7 +516,6 @@ flush_on_reload, force_reload, and tolerate_missing.
         find_comment_re =   re.compile(xx, re.VERBOSE)                  # Find unquoted '#'
         section_name_re =   re.compile(r'\[([^\]]*)\]')                 # Get section name
 
-
         for line in str_blob.split('\n'):
 
             if line.strip().startswith('['):                            # Section
@@ -535,6 +526,7 @@ flush_on_reload, force_reload, and tolerate_missing.
                     if section_name != ''  and  section_name not in self.sections_list  and  section_name != 'DEFAULT':
                         self.cfg[section_name] = {}
                         self.sections_list.append(section_name)
+                    configman_logger.debug (f"Opened section [{section_name}]")
                 if section_name is None:
                     raise ConfigError (f"Malformed section line <{line}>")
                 else:
@@ -568,14 +560,17 @@ flush_on_reload, force_reload, and tolerate_missing.
             if param_name != '':
                 if param_name.lower().startswith('import'):             # import line
                     target = mungePath(value_portion, self.config_dir).full_path
+                    configman_logger.debug (f"Importing <{target}>")
                     imported_config = config_item(target, secondary_config=True)
                     imported_config.loadconfig(isimport=True)           # May raise exception, caught by higher level
                     for key in imported_config.cfg:
                         if self.current_section_name == '':
                             self.cfg[key] = imported_config.cfg[key]
                         elif self.current_section_name == 'DEFAULT':
+                            configman_logger.debug (f"param <{key}> placed in section [DEFAULT]")
                             self.defaults[key] = imported_config.cfg[key]
                         else:
+                            configman_logger.debug (f"param <{key}> placed in section [{self.current_section_name}]")
                             self.cfg[self.current_section_name][key] = imported_config.cfg[key]
                 else:                                                   # param - value line
                     if value_portion.lower() == 'true':
@@ -590,7 +585,8 @@ flush_on_reload, force_reload, and tolerate_missing.
                         except:
                             pass                                        # default to str
                     self._add_key(param_name, value_portion, self.current_section_name)
-                    configman_logger.debug (f"Loaded {param_name} = <{value_portion}>  ({type(value_portion)})")
+                    configman_logger.debug(f"Loaded <[{self.current_section_name}] {param_name}>:  <{value_portion}>  ({type(value_portion)})")
+
         self.loaded = True
 
 
@@ -649,6 +645,7 @@ Loaded content is added to and/or modifies any previously loaded content.
 ```
         """
 
+        configman_logger.debug(f"Loading config from dict to section <{section}>")
         try:
             if section == '':
                 for key in param_dict:
@@ -735,7 +732,8 @@ This can lead to cleaner tool script code.  Either access method may be used, al
 
         if _value == '__nonevalue__':
             if fallback != '_nofallback':
-                return fallback
+                _value = fallback
+                # return fallback
             else:
                 raise ConfigError (f"Param <[{section}] {param}> not in <{self.config_file}> and no default or fallback.")
         else:
@@ -743,13 +741,18 @@ This can lead to cleaner tool script code.  Either access method may be used, al
             if isinstance(types, type):
                 types = [types]
 
-            if types == []:
-                    return _value
-            else:
-                if type(_value) in types:
-                    return _value
-                else:
-                    raise ConfigError (f"Config parameter <[{section}] {param}> value <{_value}> type {type(_value)} not of expected type(s): {types}")
+            if types != []  and  type(_value) not in types:
+                raise ConfigError (f"Config parameter <[{section}] {param}> value <{_value}> type {type(_value)} not of expected type(s): {types}")
+            # if types == []:
+            #         return _value
+            # else:
+            #     if type(_value) in types:
+            #         return _value
+            #     else:
+            #         raise ConfigError (f"Config parameter <[{section}] {param}> value <{_value}> type {type(_value)} not of expected type(s): {types}")
+
+        configman_logger.debug(f"Retrieved <[{section}] {param}> (fallback <{fallback}>, expected types <{types}>):  <{_value}> ")
+        return _value
 
 
 #=====================================================================================
@@ -800,7 +803,7 @@ This can lead to cleaner tool script code.  Either access method may be used, al
                 self.sections_list.append(section)
 
             self.cfg[section][param] = value
-        configman_logger.debug (f"Set [{section}] {param} = <{value}>  ({type(value)})")
+        configman_logger.debug (f"Set <[{section}] {param}> = <{value}>  ({type(value)})")
 
 
 #=====================================================================================
@@ -837,7 +840,7 @@ This can lead to cleaner tool script code.  Either access method may be used, al
         if section == '':                           # Top-level case
             if param in self.cfg:
                 del self.cfg[param]
-                configman_logger.debug (f"Removed [{section}] {param}")
+                configman_logger.debug (f"Removed <[{section}] {param}>")
                 return
             elif missing_ok:
                 return
@@ -846,7 +849,8 @@ This can lead to cleaner tool script code.  Either access method may be used, al
         elif section == 'DEFAULT':                  # DEFAULT case
             if param in self.defaults:
                 del self.defaults[param]
-                configman_logger.debug (f"Removed [{section}] {param}")
+                configman_logger.debug (f"Removed <[{section}] {param}>")
+                # configman_logger.debug (f"Removed [{section}] {param}")
                 return
             elif missing_ok:
                 return
@@ -857,7 +861,8 @@ This can lead to cleaner tool script code.  Either access method may be used, al
                 raise ConfigError (f"Section <{section}> not found in config {self.config_file}")
             if param in self.cfg[section]:
                 del self.cfg[section][param]
-                configman_logger.debug (f"Removed [{section}] {param}")
+                configman_logger.debug (f"Removed <[{section}] {param}>")
+                # configman_logger.debug (f"Removed [{section}] {param}")
                 return
             elif missing_ok:
                 return
@@ -957,6 +962,7 @@ reload call to avoid multiple config reloads.
                 else:
                     found_param = True
                     if remove == True:
+                        configman_logger.debug (f"Removed <{param}>")
                         continue                            # just don't save the line
 
                     # Update value for the current line
@@ -967,16 +973,18 @@ reload call to avoid multiple config reloads.
                     if len_current_whitespace == 0:
                         len_new_whitespace = 0
                     updated_content += out.group(1) + out.group(2) + out.group(3) + value + ' '*len_new_whitespace + out.group(5) + '\n'
+                    configman_logger.debug (f"Modified <{param}> to new value <{value}>")
             else:
                 updated_content += line + '\n'
 
-        if found_param == False:
-            if add_if_not_existing == True:
+        if not found_param:
+            if add_if_not_existing:
                 updated_content += f"{param}    {value}\n"
+                configman_logger.debug (f"Added new <{param}>:  <{value}>")
             elif param==''  and  value==''  and  save==True: # Save-only call
                 pass
             else:
-                configman_logger.warning (f"Modification of param <{param}> failed - not found in config file.  Modification skipped.")
+                configman_logger.warning (f"Modify of param <{param}> failed - not found in config file.  Modification skipped.")
 
         self.config_content = updated_content[:-1]          # Avoid adding extra \n at end of file
 
@@ -986,6 +994,7 @@ reload call to avoid multiple config reloads.
             else:
                 self.config_full_path.write_text(self.config_content)
             self.config_content = ''
+            configman_logger.debug (f"Saved modified config to <{self.config_full_path}>")
 
 
 #=====================================================================================
@@ -994,18 +1003,27 @@ reload call to avoid multiple config reloads.
 #=====================================================================================
 #=====================================================================================
 
-    def write(self, savefile):
+    def write(self, savefile, oneliner=None, update_timestamp=False):
         """
 ## write (savefile) - Write config data to a file
 
 ***config_item() class member function***
 
 
-### Arg
+### Args
 `savefile` (Path or str)
 - Path to the output file.
 - The config data will be written to an absolute path, or relative to the `core.tool.config_dir`
+- The target directory tree is created, as needed.
 
+`oneliner` (str or None, default None)
+- A header comment line placed as the first line in the `savefile`
+- The `oneliner` is prefixed with '# '
+
+`update_timestamp` (bool, default False)
+- Generally, this is for internal use.
+- If True, forces the config_item loaded config timestamp to be updated when write() is called.
+Used by the persistent_config class save() method to force the underlying config_item config timestamp to updated on save.
 
 ### Returns
 - None on success
@@ -1013,38 +1031,65 @@ reload call to avoid multiple config reloads.
 
 
 ### Behaviors and rules
-- The created config file is as loaded in memory.  Any imports in the originally loaded config file
- are merged into the top-level.
+- The written file is as loaded in memory.
+  - Any imported params in the originally loaded config file are effectively merged into the top-level.
+  - Any comments in the originally loaded config file are lost.
+- While `savefile` and the instantiation `config_file` may reference the same file, they are treated independently.
+  - The class attribute `config_timestamp` is not updated by `write()` (`config_timestamp` is only updated by a call to loadconfig).
+  - The class attribute 'config_file' is not updated by `write().`
+- The class instantiation `safe_mode` setting is honored/followed.
+- The `[DEFAULTS]` section is only written out if there are defaults defined in the loaded config.
         """
 
         cfg_list = ''
+
+        if oneliner:
+            cfg_list += f"# {oneliner}\n"
+
         for key in self.cfg:
             if key not in self.sections_list:
                 if type(self.cfg[key]) is str  and  '#' in self.cfg[key]:
                     cfg_list += f"{key:20} = '''{self.cfg[key]}'''\n"
                 else:
                     cfg_list += f"{key:20} = {self.cfg[key]}\n"
-        cfg_list += '\n[DEFAULT]\n'
+
+        first_default = True
         for key in self.defaults:
+            if first_default:
+                cfg_list += '\n[DEFAULT]\n'
+                first_default = False
             cfg_list += f"{key:20} = {self.defaults[key]}\n"
+
         for section in self.sections_list:
             cfg_list += f'\n[{section}]\n'
             for key in self.cfg[section]:
                 cfg_list += f"{key:20} = {self.cfg[section][key]}\n"
         
-        outfile = mungePath(savefile, core.tool.config_dir).full_path
+        outfile_mp = mungePath(savefile, core.tool.config_dir)
+        configman_logger.debug (f"Writing config to <{outfile_mp.full_path}>")
+
 
         try:
             if self.safe_mode:
-                run_with_timeout(outfile.write_text, cfg_list, rwt_ntries=RWT_NTRIES, rwt_timeout=RWT_TIMEOUT)
-                stat = run_with_timeout(self.config_full_path.stat, rwt_ntries=RWT_NTRIES, rwt_timeout=RWT_TIMEOUT)
+                run_with_timeout(outfile_mp.parent.mkdir, exist_ok=True, parents=True, rwt_ntries=RWT_NTRIES, rwt_timeout=RWT_TIMEOUT)
             else:
-                outfile.write_text(cfg_list)
-                stat = self.config_full_path.stat()
+                outfile_mp.parent.mkdir(exist_ok=True, parents=True)
         except Exception as e:
-            raise ConfigError (f"Failed to write config {self.config_file} to file {outfile}\n  {type(e).__name__}: {e}")
+            raise ConfigError (f"Failed to create directory tree {outfile_mp.parent}\n  {type(e).__name__}: {e}")
 
-        self.config_timestamp = int(stat.st_mtime)
+
+        try:
+            if self.safe_mode:
+                run_with_timeout(outfile_mp.full_path.write_text, cfg_list, rwt_ntries=RWT_NTRIES, rwt_timeout=RWT_TIMEOUT)
+                stat = run_with_timeout(outfile_mp.full_path.stat, rwt_ntries=RWT_NTRIES, rwt_timeout=RWT_TIMEOUT)
+            else:
+                outfile_mp.full_path.write_text(cfg_list)
+                stat = outfile_mp.full_path.stat()
+        except Exception as e:
+            raise ConfigError (f"Failed to write config {outfile_mp.full_path}\n  {type(e).__name__}: {e}")
+
+        if update_timestamp:
+            self.config_timestamp = int(stat.st_mtime)
 
 
 #=====================================================================================
@@ -1097,6 +1142,8 @@ output:
 - None
 - A ConfigError is raised if attempting to remove a non-existing section
         """
+
+        configman_logger.debug (f"Clearing section [{section}]")
 
         if section == '':
             self.cfg.clear()
@@ -1255,9 +1302,9 @@ save after critical data has been written to the config.
 
         # Make the target directory
         if self.safe_mode:
-            run_with_timeout(conf_file_mp.parent.mkdir, exist_ok=True, rwt_ntries=RWT_NTRIES, rwt_timeout=RWT_TIMEOUT)
+            run_with_timeout(conf_file_mp.parent.mkdir, exist_ok=True, parents=True, rwt_ntries=RWT_NTRIES, rwt_timeout=RWT_TIMEOUT)
         else:
-            conf_file_mp.parent.mkdir(exist_ok=True)
+            conf_file_mp.parent.mkdir(exist_ok=True, parents=True)
 
         # Delete any existing file if force_new
         if force_new:
@@ -1281,12 +1328,13 @@ save after critical data has been written to the config.
 
         # Set up scheduled saves
         if self.save_schedule:
-            self.periodic_save_exit = False
-            self.save_thread = Thread(target=self._scheduled_save, name=f'{config_file} scheduled save')
+            self.next_save_dt =         None
+            self.periodic_save_exit =   False
+            self.save_thread =          Thread(target=self._scheduled_save, name=f'{config_file} scheduled save')
             self.save_thread.start()
         else:
-            self.next_save_dt = None
-            self.save_thread = None
+            self.next_save_dt =         None
+            self.save_thread =          None
 
 
 #=====================================================================================
@@ -1312,6 +1360,10 @@ save after critical data has been written to the config.
 - None on successful save and scheduled save thread exit (if enabled)
 - Raises ConfigError if the schedule save thread does not terminate within 5 seconds.  The config data has not been saved.
 - Raises other exceptions, such as `PermissionError` and `OSError`, as appropriate
+
+
+### Behaviors and rules
+- The persistent config timestamp is updated when save() is called
         """
         if exit  and  self.save_thread:
             self.periodic_save_exit = True      # _scheduled_save saves on exit
@@ -1321,7 +1373,7 @@ save after critical data has been written to the config.
             return
 
         configman_logger.info (f"Saving <{self.config_file}> data")
-        super().write(self.config_full_path)
+        super().write(self.config_full_path, update_timestamp=True)
         return True
 
 
