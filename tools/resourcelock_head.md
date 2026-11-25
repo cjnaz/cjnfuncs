@@ -14,8 +14,23 @@ resourcelock may also be used to allocate shared memory blocks for passing strin
 
 Semaphores and shared memory blocks live at `/dev/shm`.
 
+### _Warning on auto-deleted files at /dev/shm_
 
-## Example
+systemd may be configured to delete/unlink files in /dev/shm, _even when they are still in use_.  The clean up is said to be triggered by fully logging out of all interactive sessions, even though systemd sessions are running under the same user.  The result is that previously running processes will still continue to run correctly (sharing the same inodes), but newly started processes will recreate the deleted filenames in /dev/shm but with new inode numbers.  The older and newer processes cannot communicate, and weird things happen.  Here's a listing for an older process #641 indicating that the files pointed to by inodes 11, 12, and 13 have been deleted.
+
+```
+$ ls -la /proc/641/fd
+   ...
+	lrwx------ 1 cjn cjn 64 Jul 19 13:16 11 -> '/dev/shm/i2c_lock (deleted)'
+	lrwx------ 1 cjn cjn 64 Jul 19 13:16 12 -> '/dev/shm/ext_cmd_lock (deleted)'
+	lrwx------ 1 cjn cjn 64 Jul 19 13:16 13 -> '/dev/shm/pictrl_lock (deleted)'
+```
+
+The 'fix' for this problem:  Edit `/etc/systemd/logind.conf`, adding `RemoveIPC=no`
+
+<br>
+
+## Usage example
 
 Wrap lock-protected resource accesses with `get_lock()` and `unget_lock()` calls
 
