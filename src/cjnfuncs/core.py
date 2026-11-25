@@ -285,11 +285,14 @@ These modules support setting child logger levels:  configman, deployfiles, reso
         mungePath(_lfp.parent, mkdir=True)      # Force make the target dir     TODO Hang risk if not on local drive.  rwt?
         _fmt = FILE_LOGGING_FORMAT  if FileLogFormat == None  else  FileLogFormat
         log_format = logging.Formatter(_fmt, style='{')
-        handler = logging.FileHandler(_lfp.full_path, "a")
-        handler.setLevel(logging.DEBUG)
-        handler.setFormatter(log_format)
-        logger.handlers.clear()
-        logger.addHandler(handler)
+        try:
+            handler = logging.FileHandler(_lfp.full_path, "a")
+            handler.setLevel(logging.DEBUG)
+            handler.setFormatter(log_format)
+            logger.handlers.clear()
+            logger.addHandler(handler)
+        except Exception as e:
+            logging.warning (f"Error attempting to open logging to <{_lfp.full_path}> - Continuing\n  {type(e).__name__}: {e}")
     
         tool.log_dir = _lfp.parent
         tool.log_file = _lfp.name
