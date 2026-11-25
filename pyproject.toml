@@ -1,7 +1,7 @@
 [project]
 name = 'cjnfuncs'
 version = '3.2.4'
-    # 3.2.4 - core: trap/warning for attempting to open logging to file owned by root
+    # 3.2.4 261124 Release - core: trap/warning for attempting to open logging to file owned by root
     # 3.2.3 261022 Release
     #   configman.write() - the target directory tree is created if not existing, oneliner comment at top of written file
     #   configman.write() - config_timestamp only updated when written by persistent_config.save()
