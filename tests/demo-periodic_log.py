@@ -2,7 +2,7 @@
 """Demo/test for periodic_log
 
 Produce / compare to golden results:
-    ./demo-periodic_log.py | diff demo-periodic_log-golden.txt -
+    ./demo-periodic_log.py      compare to demo-periodic_log-golden.txt
         No differences expected
 """
 

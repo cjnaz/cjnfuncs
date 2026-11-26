@@ -2,8 +2,8 @@
 """Demo/test for get_next_dt()
 
 Produce / compare to golden results:
-    ./demo-get_next_dt.py -t 0 | diff demo-get_next_dt-golden.txt -
-        Differences will be order of days dictionary in test # 17d
+    ./demo-get_next_dt.py       compare to demo-get_next_dt-golden.txt
+        Differences may be order of days dictionary in test # 17d
 """
 
 #==========================================================

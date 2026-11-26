@@ -40,6 +40,11 @@ Project repo:  https://github.com/cjnaz/cjnfuncs
 
 ## Key changes since the prior major public release (version 3.1)
 
+3.2.4 changes
+- Minor, isolated changes
+  - core - trap/warning for attempting to open logging to file owned by root
+  - resourcelock - added /dev/shm deleted files note
+
 3.2.3 changes
 - Minor, isolated changes
   - configman.write() - the target directory tree is created if not existing, oneliner comment at top of written file
@@ -65,10 +70,11 @@ a user-defined lock.
 
 ## Revision history
 
-- 3.2.3 - 261022 - Minor, isolated features tuning to configman and resource_lock
-- 3.2.2 - 261002 - periodic_log output now includes `[category - <package>.<module>.<function>(<line number>)]` for debug traceability of where the log event came from.
-- 3.2.1 - 260526 - periodic_log now returns True/False whether the the call was logged.  Minor changes in resourcelock.
-- 3.2 - 260506 - New features:  persistent_config and shared memory block handling
+- 3.2.4 261124 - core: trap/warning for attempting to open logging to file owned by root, added resourcelock /dev/shm deleted files note
+- 3.2.3 261022 - Minor, isolated features tuning to configman and resource_lock
+- 3.2.2 261002 - periodic_log output now includes `[category - <package>.<module>.<function>(<line number>)]` for debug traceability of where the log event came from.
+- 3.2.1 260526 - periodic_log now returns True/False whether the the call was logged.  Minor changes in resourcelock.
+- 3.2 260506 - New features:  persistent_config and shared memory block handling
 - 3.1.1 260207 - separate resourcelock_islocked logger, get_next_dt days/weeks offset
 - 3.1  251109
   Support for and use of child loggers, 

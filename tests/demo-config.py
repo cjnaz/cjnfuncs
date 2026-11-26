@@ -2,12 +2,13 @@
 """Demo/test for cjnfuncs config classes/functions
 
 Produce / compare to golden results:
-    ./demo-config.py -t 0 | diff demo-config-golden.txt -
+    ./demo-config.py -t 0       compare to diff demo-config-golden.txt
         Config file timestamps will be different
         Line numbers in test T23.1a can vary
         Test 30d count values in file dumps can vary due to save timing
         Test 30d and 30e thread identifiers will vary
         Test 30d and 30e _scheduled_save Next save messages can move due to separate thread
+
     ./demo-config.py --cleanup
 """
 

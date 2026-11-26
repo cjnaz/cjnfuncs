@@ -2,16 +2,16 @@
 """Demo/test for cjnfuncs resourcelock functions
 
 Produce / compare to golden results:
+
     sudo rm /dev/shm/demo-resourcelock-shm; sudo rm /dev/shm/test_lock
-    ./demo-resourcelock.py > testrun.txt
-    Compare to:     demo-resourcelock-initial-unlocked-golden.txt
+
+    ./demo-resourcelock.py      compare to demo-resourcelock-initial-unlocked-golden.txt
         Test comments are for this case
         Timestamps will be different
         Test 10 may have prior Scarecrow text if above files are not removed
 
     resourcelock test_lock get
-    ./demo-resourcelock.py > testrun.txt
-    Compare to:     demo-resourcelock-initial-locked-golden.txt
+    ./demo-resourcelock.py      compare to demo-resourcelock-initial-locked-golden.txt
         Timestamps will be different
 """
 

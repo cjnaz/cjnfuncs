@@ -2,8 +2,9 @@
 """Demo/test for set / restore_logging_level
 
 Produce / compare to golden results:
-    ./demo-logging_level_set_restore.py | diff demo-logging_level_set_restore-golden.txt -
-        No differences expected
+    ./demo-logging_level_set_restore.py         compare to demo-logging_level_set_restore-golden.txt
+
+    No differences expected
 
 Diffing output between Linux and Windows may fail due to locale differences.  Check in Beyond Compare.
 

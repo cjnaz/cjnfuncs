@@ -1,33 +1,34 @@
 #!/usr/bin/env python3
-"""Demo/test for cjnfuncs.deployfiles
+r"""Demo/test for cjnfuncs.deployfiles
 
-Produce / compare to golden results on Linux:
+Produce on Linux:
 
   As user on Linux:
-    ./demo-deployfiles.py | diff demo-deployfiles-golden-user-linux.txt -
+    ./demo-deployfiles.py       compare to demo-deployfiles-golden-user-linux.txt
         No differences expected
 
   As root Linux:
     ./demo-deployfiles.py --setup-site-mode
-    ./demo-deployfiles.py | diff demo-deployfiles-golden-site-linux.txt -
+    ./demo-deployfiles.py       compare to demo-deployfiles-golden-site-linux.txt
+        No differences expected
     ./demo-deployfiles.py --remove-site-mode
 
 
-Produce / compare to golden results on Windows:
+Produce on Windows:
 
   As user on Windows:
-    demo-deployfiles.py > tempfile.txt    Then check diff to demo-deployfiles-golden-user-windows.txt
+    demo-deployfiles.py         compare to demo-deployfiles-golden-user-windows.txt
         No differences expected
 
   As privileged user Windows:
     demo-deployfiles.py --setup-site-mode
-    demo-deployfiles.py > tempfile.txt      Then check diff to demo-deployfiles-golden-site-windows.txt
+    demo-deployfiles.py         compare to demo-deployfiles-golden-site-windows.txt
         No differences expected
     demo-deployfiles.py --remove-site-mode
 
-Linux and Windows test 6 will show significant difference due to .config_dir, .data_dir, and .state_dir
+Between Linux and Windows test 6 will show significant difference due to .config_dir, .data_dir, and .state_dir
 all mapping to the same directory on Windows user mode:
-    C:\\Users\\stuff\\AppData\\Local\\cjnfuncs_testdeployfiles
+    C:\Users\stuff\AppData\Local\cjnfuncs_testdeployfiles
     Similar for site mode.
 """
 

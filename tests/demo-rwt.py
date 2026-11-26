@@ -2,7 +2,7 @@
 """Demo/test for cjnfuncs.rwt run_with_timeout()
 
 Produce / compare to golden results:
-    ./demo-rwt.py -t 0 | diff demo-rwt-golden.txt -
+    ./demo-rwt.py       compare to demo-rwt-golden.txt
         Differences will be pids and function addresses
 
     ./demo-rwt.py --cleanup

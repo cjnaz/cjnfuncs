@@ -2,10 +2,7 @@
 """Demo/test for mungePath
 
 Produce / compare to golden results:
-    ./demo-mungePath.py | diff demo-mungePath-golden-linux.txt -
-  or
-    demo-mungePath.py > tempfile.txt (On Windows, and then compare)
-
+    ./demo-mungePath.py         compare to demo-mungePath-golden-linux.txt
         No differences expected
 
     ./demo-mungePath.py --cleanup

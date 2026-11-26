@@ -26,7 +26,8 @@ $ ls -la /proc/641/fd
 	lrwx------ 1 cjn cjn 64 Jul 19 13:16 13 -> '/dev/shm/pictrl_lock (deleted)'
 ```
 
-The 'fix' for this problem:  Edit `/etc/systemd/logind.conf`, adding `RemoveIPC=no`
+The 'fix' for this problem:
+- Edit `/etc/systemd/logind.conf`, adding `RemoveIPC=no` (the default may be 'yes').
 
 <br>
 
@@ -363,7 +364,7 @@ Commands:
     unget:  Force-release LockName.
     state:  Print the current state of LockName.
     trace:  Continuously print the state of LockName.  '-u' specifies update interval.  Ctrl-C to exit.
-3.2.1
+3.2.4
 
 positional arguments:
   LockName              Name of the system-wide lock to access
